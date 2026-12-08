@@ -49,10 +49,11 @@
   <remove-project name="LineageOS/android_system_netd" />
   <remove-project name="LineageOS/android_system_vold" />
 
-  <!-- PSVitaAOSP device, kernel, and bootloader -->
+  <!-- PSVitaAOSP device, kernel, bootloader, and recovery -->
   <project path="device/sony/vita" name="PSVitaAOSP/android_device_sony_vita" />
   <project path="kernel/sony/vita" name="PSVitaAOSP/android_kernel_sony_vita" clone-depth="1" />
   <project path="bootable/u-boot" name="PSVitaAOSP/android_bootable_u-boot" />
+  <project path="bootable/recovery-twrp" name="TeamWin/android_bootable_recovery" remote="github" revision="android-8.1" clone-depth="1" />
 
   <!-- PSVitaAOSP modified platform projects -->
   <project path="art" name="PSVitaAOSP/android_art" groups="pdk" />
@@ -71,6 +72,7 @@
     <linkfile src="root.bp" dest="Android.bp" />
     <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
   </project>
+  <project path="external/arm-optimized-routines" name="PSVitaAOSP/android_external_arm-optimized-routines" groups="pdk" />
   <project path="external/bash" name="PSVitaAOSP/android_external_bash" />
   <project path="external/boringssl" name="PSVitaAOSP/android_external_boringssl" groups="pdk" />
   <project path="external/clang" name="PSVitaAOSP/android_external_clang" groups="pdk" />

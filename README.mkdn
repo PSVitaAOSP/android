@@ -20,9 +20,16 @@ Dockerfiles for both `x86_64` (`build-env/Dockerfile.amd64`) and `arm64` (`build
 # 1. Build the Docker image
 .repo/manifests/build-env/run.sh --build-image
 
-# 2. (arm64 hosts only) Apply prebuilts/tools host patch and build native arm64 host tools
+# 2a. (arm64 hosts) Apply prebuilts/tools host patch, build native arm64 host tools, and build AOSP clang-r536225
 git -C prebuilts/tools am "$PWD"/.repo/manifests/build-env/patches/prebuilts_tools/*.patch
 .repo/manifests/build-env/run.sh .repo/manifests/build-env/setup-host-tools.sh
+.repo/manifests/build-env/run.sh .repo/manifests/build-env/build-aosp-clang.sh
+
+# 2b. (x86_64 hosts) Download AOSP prebuilt clang-r536225
+mkdir -p prebuilts/clang/host/linux-x86/clang-r536225
+curl -sL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/tags/android-15.0.0_r23/clang-r536225.tar.gz \
+    | tar -xz -C prebuilts/clang/host/linux-x86/clang-r536225
+ln -sfn lib prebuilts/clang/host/linux-x86/clang-r536225/lib64
 
 # 3. Build LineageOS 15.1 for PS Vita
 .repo/manifests/build-env/run.sh \
