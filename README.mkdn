@@ -1,37 +1,72 @@
-LineageOS
-===========
+# PSVitaAOSP — LineageOS 15.1 for PlayStation Vita
 
-Getting started
----------------
+Repo manifest for **LineageOS 15.1 (Android 8.1 Go)** on the **PlayStation Vita** (`PCH-1000`, `PCH-2000`, `VTE-1000`, and DevKit).
 
-To get started with Android/LineageOS, you'll need to get
-familiar with [Repo](https://source.android.com/source/using-repo.html) and [Version Control with Git](https://source.android.com/source/version-control.html).
+## Sync
 
-To initialize your local repository using the LineageOS trees, use a command like this:
+```bash
+mkdir -p lineageos-vita && cd lineageos-vita
+repo init -u https://github.com/PSVitaAOSP/android.git -b lineage-15.1 --git-lfs
+repo sync -c --no-clone-bundle --no-tags -j"$(nproc)"
 ```
-repo init -u https://github.com/LineageOS/android.git -b lineage-15.1 --git-lfs
+
+*(Optional)* Download the prebuilt `MonochromePublic.apk` (Chromium 138) from [Releases](https://github.com/PSVitaAOSP/android_device_sony_vita/releases) into `device/sony/vita/chromium/MonochromePublic.apk`.
+
+## Build with Docker
+
+Dockerfiles for both `x86_64` (`build-env/Dockerfile.amd64`) and `arm64` (`build-env/Dockerfile.arm64`) hosts are included; `build-env/run.sh` auto-detects your host architecture.
+
+```bash
+# 1. Build the Docker image
+.repo/manifests/build-env/run.sh --build-image
+
+# 2. (arm64 hosts only) Apply prebuilts/tools host patch and build native arm64 host tools
+git -C prebuilts/tools am "$PWD"/.repo/manifests/build-env/patches/prebuilts_tools/*.patch
+.repo/manifests/build-env/run.sh .repo/manifests/build-env/setup-host-tools.sh
+
+# 3. Build LineageOS 15.1 for PS Vita
+.repo/manifests/build-env/run.sh \
+    'source build/envsetup.sh && lunch lineage_vita-userdebug && m -j"$(nproc)"'
 ```
-Then to sync up:
+
+## Package & Install
+
+### 1. Package Disk Images
+
+Convert `system.img` and `vendor.img` to F2FS, build the GPT disk + virtual SD card, and split into sparse per-partition files (on `x86_64` hosts, pass `--f2fs-tools out/soong/host/linux-x86/bin` to `mkf2fs.py`):
+
+```bash
+.repo/manifests/build-env/run.sh '
+  source build/envsetup.sh && lunch lineage_vita-userdebug && m make_f2fs sload_f2fs fsck.f2fs
+  python3 device/sony/vita/tools/mkf2fs.py out/target/product/vita/system.img out/target/product/vita/system.f2fs.img -t /
+  python3 device/sony/vita/tools/mkf2fs.py out/target/product/vita/vendor.img out/target/product/vita/vendor.f2fs.img -t /vendor
+  python3 device/sony/vita/tools/mkemmc.py out/target/product/vita out/target/product/vita/emmc.img --sdcard out/target/product/vita/sdcard
+  python3 device/sony/vita/tools/splitemmc.py --sparse out/target/product/vita/emmc.img out/target/product/vita/android-parts
+'
 ```
-repo sync
+
+### 2. Build U-Boot
+
+```bash
+.repo/manifests/build-env/run.sh '
+  make -C bootable/u-boot ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- vita_defconfig
+  make -C bootable/u-boot ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- -j"$(nproc)"
+'
 ```
-Please see the [LineageOS Wiki](https://wiki.lineageos.org/) for building instructions, by device.
 
+### 3. Copy to PlayStation Vita
 
-Submitting patches
-------------------
-Patches are always welcome! Please submit your patches via LineageOS Gerrit!
+Requires a PlayStation Vita running HENkaku/Enso with `vita-baremetal-loader` (`BMLD00001`) using the bare-metal payload built from [`device/sony/vita/bootloader`](https://github.com/PSVitaAOSP/android_device_sony_vita/tree/lineage-15.1/bootloader).
 
-Simply follow our guide on [how to submit patches](https://wiki.lineageos.org/submitting-patch-howto.html).
+Copy the following files into `ux0:data/android/` on your memory card or SD2Vita (write files in full; do not leave exFAT valid-data-length short):
 
-To view the status of your and others' patches, visit [LineageOS Gerrit Code Review](https://review.lineageos.org/).
+- All files from `out/target/product/vita/android-parts/` (`emmc.parts`, `gpt.bin`, `gpt-backup.bin`, `boot.img`, `system.img`, `vendor.img`, `userdata.img`, `cache.img`, `recovery.img`, `misc.img`)
+- `out/target/product/vita/sdcard`
+- `bootable/u-boot/u-boot.bin`
+- *(Optional)* `cmdline.txt` for extra kernel/U-Boot arguments
 
+Launch **Vita Baremetal Loader** from the LiveArea to boot LineageOS:
 
-Buildbot
---------
-
-All supported devices are built weekly and periodically as changes are committed to ensure the source trees remain buildable.
-
-You can view the current build statuses at [LineageOS Buildkite](https://buildkite.com/lineageos).
-
-Builds produced weekly by the buildbot can be downloaded from [LineageOS downloads](https://download.lineageos.org/).
+- Hold **Triangle** for the U-Boot boot menu (Android, Recovery, Fastboot, Linux)
+- Hold **Up** for TWRP recovery
+- Hold **Down** for fastboot over USB

@@ -1,0 +1,62 @@
+# Native arm64 build environment for LineageOS 15.1 (Android 8.1) on an
+# aarch64 host. Nothing in here is x86: the tree's linux-x86 host prebuilts
+# are replaced by native linux-arm64 builds (see build-env/setup-host-tools.sh
+# and build-env/patches/), so builds run at native speed.
+#
+# Ubuntu 18.04 is the newest release that still ships the 8.1-era host
+# toolchain pieces natively: python2 as `python`, OpenJDK 8 and gcc 7.
+# Its Go 1.10 only bootstraps the Go 1.8.7 that setup-host-tools.sh builds
+# into prebuilts/go/linux-arm64 (soong's blueprint needs Go < 1.10);
+# gmp/mpfr/mpc are for building the arm-linux-androideabi gcc 4.9; libcap,
+# libattr and libacl headers are in the x86 host sysroot, and host code uses them.
+FROM arm64v8/ubuntu:18.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+    bc bison build-essential ca-certificates ccache cmake cpio curl file flex \
+    g++ gcc git gnupg gperf golang-1.10-go imagemagick kmod less libelf-dev \
+    liblz4-tool libncurses5 libncurses5-dev libssl-dev libxml2-utils locales \
+    lzop m4 ninja-build openjdk-8-jdk-headless perl pngcrush python \
+    python3 rsync schedtool squashfs-tools sudo texinfo unzip vim-tiny \
+    xsltproc zip zlib1g-dev device-tree-compiler protobuf-compiler \
+    libprotobuf-dev yasm libgmp-dev libmpfr-dev libmpc-dev \
+    libcap-dev libattr1-dev libacl1-dev git-lfs \
+    gettext python-mako pkg-config \
+    libffi-dev libbz2-dev liblzma-dev libsqlite3-dev uuid-dev \
+    dosfstools e2fsprogs gcc-arm-linux-gnueabihf \
+ && locale-gen en_US.UTF-8 \
+ && rm -rf /var/lib/apt/lists/*
+# Mesa 26 (external/mesa3d, branch vita-upstream) builds with meson inside
+# the 8.1 build (android/mesa3d_cross.mk): meson >= 1.4 and Python >= 3.10
+# with mako, pyyaml and packaging. 18.04's Python is 3.6, so Python 3.12 is
+# built from source into /usr/local as python3.12 only (altinstall: python3
+# stays 3.6 and python stays 2.7 for the rest of the build); meson finds it
+# by that name. The pip packages give /usr/local/bin/meson, which the
+# Android.mk runs from PATH=/usr/bin:/usr/local/bin. pkg-config is what the
+# generated cross file names (/usr/bin/pkg-config).
+ARG PYTHON_VERSION=3.12.14
+ARG PYTHON_SHA256=5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a
+RUN cd /tmp \
+ && curl -fsSLO https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tar.xz \
+ && echo "${PYTHON_SHA256}  Python-${PYTHON_VERSION}.tar.xz" | sha256sum -c - \
+ && tar xf Python-${PYTHON_VERSION}.tar.xz \
+ && cd Python-${PYTHON_VERSION} \
+ && ./configure --prefix=/usr/local >/dev/null \
+ && make -j"$(nproc)" >/dev/null \
+ && make altinstall >/dev/null \
+ && cd /tmp && rm -rf Python-${PYTHON_VERSION}* \
+ && python3.12 -m pip install --no-cache-dir \
+    meson==1.12.1 mako==1.4.3 pyyaml==6.0.3 packaging==26.3 \
+ && meson --version && python3 --version
+# Jack's server only speaks TLSv1/1.1, which later OpenJDK 8u updates
+# disable ("SSL error when connecting to the Jack server")
+RUN sed -i 's/^\(jdk.tls.disabledAlgorithms=\)SSLv3, TLSv1, TLSv1.1,/\1SSLv3,/' \
+    /etc/java-8-openjdk/security/java.security \
+ && grep -q '^jdk.tls.disabledAlgorithms=SSLv3, RC4' /etc/java-8-openjdk/security/java.security
+# The host user is mapped in at run time (run.sh passes --user uid:gid);
+# give every uid a writable HOME and passwordless sudo for convenience.
+RUN echo 'ALL ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/all \
+ && chmod 440 /etc/sudoers.d/all
+ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
+    JAVA_HOME=/usr/lib/jvm/java-8-openjdk-arm64 \
+    PATH=/usr/lib/go-1.10/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin

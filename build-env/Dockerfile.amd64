@@ -1,0 +1,44 @@
+# x86_64 build environment for LineageOS 15.1 (Android 8.1) for PlayStation Vita.
+# Ubuntu 18.04 ships python2, OpenJDK 8 and gcc 7 natively; Python 3.12 + Meson
+# are installed into /usr/local for building Mesa 26 (external/mesa3d).
+FROM ubuntu:18.04
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+    bc bison build-essential ca-certificates ccache cmake cpio curl file flex \
+    g++ gcc gcc-multilib g++-multilib git gnupg gperf imagemagick kmod less \
+    libelf-dev liblz4-tool libncurses5 libncurses5-dev libssl-dev \
+    libxml2-utils locales lzop m4 ninja-build openjdk-8-jdk-headless perl \
+    pngcrush python python3 rsync schedtool squashfs-tools sudo texinfo \
+    unzip vim-tiny xsltproc zip zlib1g-dev device-tree-compiler \
+    protobuf-compiler libprotobuf-dev yasm gettext python-mako pkg-config \
+    libffi-dev libbz2-dev liblzma-dev libsqlite3-dev uuid-dev git-lfs \
+    dosfstools e2fsprogs gcc-arm-linux-gnueabihf \
+ && locale-gen en_US.UTF-8 \
+ && rm -rf /var/lib/apt/lists/*
+
+ARG PYTHON_VERSION=3.12.14
+ARG PYTHON_SHA256=5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a
+RUN cd /tmp \
+ && curl -fsSLO https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tar.xz \
+ && echo "${PYTHON_SHA256}  Python-${PYTHON_VERSION}.tar.xz" | sha256sum -c - \
+ && tar xf Python-${PYTHON_VERSION}.tar.xz \
+ && cd Python-${PYTHON_VERSION} \
+ && ./configure --prefix=/usr/local >/dev/null \
+ && make -j"$(nproc)" >/dev/null \
+ && make altinstall >/dev/null \
+ && cd /tmp && rm -rf Python-${PYTHON_VERSION}* \
+ && python3.12 -m pip install --no-cache-dir \
+    meson==1.12.1 mako==1.4.3 pyyaml==6.0.3 packaging==26.3
+
+# Allow Jack server's TLSv1/1.1 connections on newer OpenJDK 8u
+RUN sed -i 's/^\(jdk.tls.disabledAlgorithms=\)SSLv3, TLSv1, TLSv1.1,/\1SSLv3,/' \
+    /etc/java-8-openjdk/security/java.security \
+ && grep -q '^jdk.tls.disabledAlgorithms=SSLv3, RC4' /etc/java-8-openjdk/security/java.security
+
+RUN echo 'ALL ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/all \
+ && chmod 440 /etc/sudoers.d/all
+
+ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
+    JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64

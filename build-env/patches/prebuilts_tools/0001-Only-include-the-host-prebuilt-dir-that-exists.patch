@@ -1,0 +1,29 @@
+From 77ec1baf54226b9c3c037994f02906d5a68d47c6 Mon Sep 17 00:00:00 2001
+From: Willi Ye <williye97@gmail.com>
+Date: Wed, 23 Sep 2026 01:18:58 +0200
+Subject: [PATCH] Only include the host prebuilt dir that exists
+
+There is no prebuilts/tools/linux-arm64; on a native aarch64 build machine
+kati's find emulator fails on the missing directory.
+
+Change-Id: Ib9f5817a4536cac194b717b7ea8dc7cc557e7892
+---
+ Android.mk | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/Android.mk b/Android.mk
+index ccc86bf..123724a 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -15,6 +15,7 @@
+ #
+ LOCAL_PATH := $(my-dir)
+ 
++# Hosts without prebuilt tools of their own (e.g. linux-arm64) only get common/
+ include $(call first-makefiles-under, \
+ 		$(LOCAL_PATH)/common \
+-		$(LOCAL_PATH)/$(HOST_PREBUILT_TAG)) \
++		$(wildcard $(LOCAL_PATH)/$(HOST_PREBUILT_TAG))) \
+-- 
+2.43.0
+

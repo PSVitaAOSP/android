@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+
+  <!-- Remove upstream projects overridden by PSVitaAOSP -->
+  <remove-project name="LineageOS/android_art" />
+  <remove-project name="LineageOS/android_bionic" />
+  <remove-project name="LineageOS/android_bootable_recovery" />
+  <remove-project name="LineageOS/android_build" />
+  <remove-project name="LineageOS/android_build_soong" />
+  <remove-project name="LineageOS/android_external_bash" />
+  <remove-project name="platform/external/boringssl" />
+  <remove-project name="platform/external/clang" />
+  <remove-project name="platform/external/compiler-rt" />
+  <remove-project name="LineageOS/android_external_e2fsprogs" />
+  <remove-project name="platform/external/eigen" />
+  <remove-project name="LineageOS/android_external_f2fs-tools" />
+  <remove-project name="platform/external/fsck_msdos" />
+  <remove-project name="LineageOS/android_external_fuse" />
+  <remove-project name="platform/external/libcxxabi" />
+  <remove-project name="LineageOS/android_external_libdrm" />
+  <remove-project name="LineageOS/android_external_libjpeg-turbo" />
+  <remove-project name="LineageOS/android_external_libpng" />
+  <remove-project name="LineageOS/android_external_libtar" />
+  <remove-project name="platform/external/libunwind" />
+  <remove-project name="platform/external/libunwind_llvm" />
+  <remove-project name="LineageOS/android_external_libvpx" />
+  <remove-project name="platform/external/llvm" />
+  <remove-project name="platform/external/mesa3d" />
+  <remove-project name="platform/external/scrypt" />
+  <remove-project name="LineageOS/android_external_skia" />
+  <remove-project name="LineageOS/android_external_sqlite" />
+  <remove-project name="LineageOS/android_external_v8" />
+  <remove-project name="LineageOS/android_external_wpa_supplicant_8" />
+  <remove-project name="LineageOS/android_external_zlib" />
+  <remove-project name="LineageOS/android_frameworks_av" />
+  <remove-project name="LineageOS/android_frameworks_base" />
+  <remove-project name="LineageOS/android_frameworks_native" />
+  <remove-project name="LineageOS/android_frameworks_opt_net_wifi" />
+  <remove-project name="platform/frameworks/rs" />
+  <remove-project name="LineageOS/android_packages_apps_LineageParts" />
+  <remove-project name="LineageOS/android_packages_apps_Settings" />
+  <remove-project name="platform/prebuilts/clang/host/linux-x86" />
+  <remove-project name="LineageOS/android_system_bt" />
+  <remove-project name="LineageOS/android_system_connectivity_wificond" />
+  <remove-project name="LineageOS/android_system_core" />
+  <remove-project name="LineageOS/android_system_extras" />
+  <remove-project name="LineageOS/android_system_libhidl" />
+  <remove-project name="platform/system/libvintf" />
+  <remove-project name="LineageOS/android_system_netd" />
+  <remove-project name="LineageOS/android_system_vold" />
+
+  <!-- PSVitaAOSP device, kernel, and bootloader -->
+  <project path="device/sony/vita" name="PSVitaAOSP/android_device_sony_vita" />
+  <project path="kernel/sony/vita" name="PSVitaAOSP/android_kernel_sony_vita" clone-depth="1" />
+  <project path="bootable/u-boot" name="PSVitaAOSP/android_bootable_u-boot" />
+
+  <!-- PSVitaAOSP modified platform projects -->
+  <project path="art" name="PSVitaAOSP/android_art" groups="pdk" />
+  <project path="bionic" name="PSVitaAOSP/android_bionic" groups="pdk" />
+  <project path="bootable/recovery" name="PSVitaAOSP/android_bootable_recovery" groups="pdk" />
+  <project path="build/make" name="PSVitaAOSP/android_build" groups="pdk" >
+    <copyfile src="core/root.mk" dest="Makefile" />
+    <linkfile src="CleanSpec.mk" dest="build/CleanSpec.mk" />
+    <linkfile src="buildspec.mk.default" dest="build/buildspec.mk.default" />
+    <linkfile src="core" dest="build/core" />
+    <linkfile src="envsetup.sh" dest="build/envsetup.sh" />
+    <linkfile src="target" dest="build/target" />
+    <linkfile src="tools" dest="build/tools" />
+  </project>
+  <project path="build/soong" name="PSVitaAOSP/android_build_soong" groups="pdk,tradefed" >
+    <linkfile src="root.bp" dest="Android.bp" />
+    <linkfile src="bootstrap.bash" dest="bootstrap.bash" />
+  </project>
+  <project path="external/bash" name="PSVitaAOSP/android_external_bash" />
+  <project path="external/boringssl" name="PSVitaAOSP/android_external_boringssl" groups="pdk" />
+  <project path="external/clang" name="PSVitaAOSP/android_external_clang" groups="pdk" />
+  <project path="external/compiler-rt" name="PSVitaAOSP/android_external_compiler-rt" groups="pdk" />
+  <project path="external/e2fsprogs" name="PSVitaAOSP/android_external_e2fsprogs" groups="pdk" />
+  <project path="external/eigen" name="PSVitaAOSP/android_external_eigen" groups="pdk" />
+  <project path="external/f2fs-tools" name="PSVitaAOSP/android_external_f2fs-tools" groups="pdk" />
+  <project path="external/fsck_msdos" name="PSVitaAOSP/android_external_fsck_msdos" groups="pdk" />
+  <project path="external/fuse" name="PSVitaAOSP/android_external_fuse" />
+  <project path="external/libcxxabi" name="PSVitaAOSP/android_external_libcxxabi" groups="pdk" />
+  <project path="external/libdrm" name="PSVitaAOSP/android_external_libdrm" groups="pdk" />
+  <project path="external/libjpeg-turbo" name="PSVitaAOSP/android_external_libjpeg-turbo" groups="pdk" />
+  <project path="external/libpng" name="PSVitaAOSP/android_external_libpng" groups="pdk" />
+  <project path="external/libtar" name="PSVitaAOSP/android_external_libtar" />
+  <project path="external/libunwind" name="PSVitaAOSP/android_external_libunwind" groups="pdk" />
+  <project path="external/libunwind_llvm" name="PSVitaAOSP/android_external_libunwind_llvm" groups="pdk" />
+  <project path="external/libvpx" name="PSVitaAOSP/android_external_libvpx" groups="pdk" />
+  <project path="external/llvm" name="PSVitaAOSP/android_external_llvm" groups="pdk" />
+  <project path="external/mesa3d" name="PSVitaAOSP/android_external_mesa3d" groups="pdk-cw-fs,pdk-fs" />
+  <project path="external/scrypt" name="PSVitaAOSP/android_external_scrypt" groups="pdk" />
+  <project path="external/skia" name="PSVitaAOSP/android_external_skia" groups="pdk,qcom_msm8x26" />
+  <project path="external/sqlite" name="PSVitaAOSP/android_external_sqlite" groups="pdk" />
+  <project path="external/v8" name="PSVitaAOSP/android_external_v8" groups="pdk" />
+  <project path="external/wpa_supplicant_8" name="PSVitaAOSP/android_external_wpa_supplicant_8" groups="pdk" />
+  <project path="external/zlib" name="PSVitaAOSP/android_external_zlib" groups="pdk" />
+  <project path="frameworks/av" name="PSVitaAOSP/android_frameworks_av" groups="pdk" />
+  <project path="frameworks/base" name="PSVitaAOSP/android_frameworks_base" groups="pdk-cw-fs,pdk-fs" />
+  <project path="frameworks/native" name="PSVitaAOSP/android_frameworks_native" groups="pdk" />
+  <project path="frameworks/opt/net/wifi" name="PSVitaAOSP/android_frameworks_opt_net_wifi" groups="pdk" />
+  <project path="frameworks/rs" name="PSVitaAOSP/android_frameworks_rs" groups="pdk" />
+  <project path="packages/apps/LineageParts" name="PSVitaAOSP/android_packages_apps_LineageParts" />
+  <project path="packages/apps/Settings" name="PSVitaAOSP/android_packages_apps_Settings" groups="pdk-fs" />
+  <project path="prebuilts/clang/host/linux-x86" name="PSVitaAOSP/android_prebuilts_clang_host_linux-x86" groups="pdk" />
+  <project path="system/bt" name="PSVitaAOSP/android_system_bt" groups="pdk" />
+  <project path="system/connectivity/wificond" name="PSVitaAOSP/android_system_connectivity_wificond" groups="pdk" />
+  <project path="system/core" name="PSVitaAOSP/android_system_core" groups="pdk" />
+  <project path="system/extras" name="PSVitaAOSP/android_system_extras" groups="pdk" />
+  <project path="system/libhidl" name="PSVitaAOSP/android_system_libhidl" groups="pdk" />
+  <project path="system/libvintf" name="PSVitaAOSP/android_system_libvintf" groups="pdk" />
+  <project path="system/netd" name="PSVitaAOSP/android_system_netd" groups="pdk" />
+  <project path="system/vold" name="PSVitaAOSP/android_system_vold" groups="pdk" />
+
+</manifest>
