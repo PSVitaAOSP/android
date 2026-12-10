@@ -40,10 +40,11 @@ ln -sfn lib prebuilts/clang/host/linux-x86/clang-r536225/lib64
 
 ### 1. Package Disk Images
 
-Convert `system.img` and `vendor.img` to F2FS, build the GPT disk + virtual SD card, and split into sparse per-partition files (on `x86_64` hosts, pass `--f2fs-tools out/soong/host/linux-x86/bin` to `mkf2fs.py`):
+Convert `system.img` and `vendor.img` to F2FS, build the GPT disk + virtual SD card, and split into sparse per-partition files:
 
 ```bash
 .repo/manifests/build-env/run.sh '
+  set -e
   source build/envsetup.sh && lunch lineage_vita-userdebug && m make_f2fs sload_f2fs fsck.f2fs
   python3 device/sony/vita/tools/mkf2fs.py out/target/product/vita/system.img out/target/product/vita/system.f2fs.img -t /
   python3 device/sony/vita/tools/mkf2fs.py out/target/product/vita/vendor.img out/target/product/vita/vendor.f2fs.img -t /vendor
@@ -56,14 +57,44 @@ Convert `system.img` and `vendor.img` to F2FS, build the GPT disk + virtual SD c
 
 ```bash
 .repo/manifests/build-env/run.sh '
-  make -C bootable/u-boot ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- vita_defconfig
-  make -C bootable/u-boot ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- -j"$(nproc)"
+  set -e
+  CLANG_HOST=$([ "$(uname -m)" = "aarch64" ] && echo linux-arm64 || echo linux-x86)
+  CC="$PWD/prebuilts/clang/host/$CLANG_HOST/clang-r536225/bin/clang --target=arm-linux-gnueabihf"
+  make -C bootable/u-boot ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- CC="$CC" vita_defconfig
+  make -C bootable/u-boot ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- CC="$CC" -j"$(nproc)"
 '
 ```
 
-### 3. Copy to PlayStation Vita
+### 3. Build Bare-metal Boot VPK (`bmboot.vpk`)
 
-Requires a PlayStation Vita running HENkaku/Enso with `vita-baremetal-loader` (`BMLD00001`) using the bare-metal payload built from [`device/sony/vita/bootloader`](https://github.com/PSVitaAOSP/android_device_sony_vita/tree/lineage-15.1/bootloader).
+Requires [VitaSDK](https://vitasdk.org/) (`arm-vita-eabi-gcc`, `vita-elf-create`, `vita-make-fself`, `cmake`) on the host:
+
+```bash
+export VITASDK=/usr/local/vitasdk
+export PATH="$VITASDK/bin:$PATH"
+
+# 1. Build and install PSVitaAOSP's vita-libbaremetal fork into VitaSDK
+git clone https://github.com/PSVitaAOSP/vita-libbaremetal.git
+make -C vita-libbaremetal/libbaremetal -j"$(nproc)"
+make -C vita-libbaremetal/libbaremetal install
+
+# 2. Build the bare-metal Android bootloader payload
+make -C device/sony/vita/bootloader -j"$(nproc)"
+
+# 3. Build the kernel takeover modules (3.60 & 3.63+) and package bmboot.vpk
+git clone https://github.com/PSVitaAOSP/vita-baremetal-loader.git
+make -C vita-baremetal-loader all
+cmake -S vita-baremetal-loader/vpk -B vita-baremetal-loader/build \
+  -DBAREMETAL_PAYLOAD="$PWD/device/sony/vita/bootloader/vita-android-bootloader.bin" \
+  -DBAREMETAL_ANDROID_DIR=ux0:data/android
+cmake --build vita-baremetal-loader/build
+```
+
+This produces `vita-baremetal-loader/build/bmboot.vpk` (title ID `BMLD00001`).
+
+### 4. Copy to PlayStation Vita
+
+Requires a PlayStation Vita running HENkaku/Enso. Install `vita-baremetal-loader/build/bmboot.vpk` via VitaShell.
 
 Copy the following files into `ux0:data/android/` on your memory card or SD2Vita (write files in full; do not leave exFAT valid-data-length short):
 
@@ -72,7 +103,7 @@ Copy the following files into `ux0:data/android/` on your memory card or SD2Vita
 - `bootable/u-boot/u-boot.bin`
 - *(Optional)* `cmdline.txt` for extra kernel/U-Boot arguments
 
-Launch **Vita Baremetal Loader** from the LiveArea to boot LineageOS:
+Launch **Bare-metal Boot** from the LiveArea to boot LineageOS:
 
 - Hold **Triangle** for the U-Boot boot menu (Android, Recovery, Fastboot, Linux)
 - Hold **Up** for TWRP recovery
