@@ -32,6 +32,7 @@
   <remove-project name="LineageOS/android_external_v8" />
   <remove-project name="LineageOS/android_external_wpa_supplicant_8" />
   <remove-project name="LineageOS/android_external_zlib" />
+  <remove-project name="LineageOS/android_external_selinux" />
   <remove-project name="LineageOS/android_frameworks_av" />
   <remove-project name="LineageOS/android_frameworks_base" />
   <remove-project name="LineageOS/android_frameworks_native" />
@@ -97,6 +98,7 @@
   <project path="external/sqlite" name="PSVitaAOSP/android_external_sqlite" groups="pdk" />
   <project path="external/v8" name="PSVitaAOSP/android_external_v8" groups="pdk" />
   <project path="external/wpa_supplicant_8" name="PSVitaAOSP/android_external_wpa_supplicant_8" groups="pdk" />
+  <project path="external/selinux" name="PSVitaAOSP/android_external_selinux" groups="pdk" />
   <project path="external/zlib" name="PSVitaAOSP/android_external_zlib" groups="pdk" />
   <project path="frameworks/av" name="PSVitaAOSP/android_frameworks_av" groups="pdk" />
   <project path="frameworks/base" name="PSVitaAOSP/android_frameworks_base" groups="pdk-cw-fs,pdk-fs" />
