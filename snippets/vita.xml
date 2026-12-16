@@ -21,6 +21,7 @@
   <remove-project name="platform/external/libcxxabi" />
   <remove-project name="LineageOS/android_external_libdrm" />
   <remove-project name="LineageOS/android_external_libjpeg-turbo" />
+  <remove-project name="platform/external/libopus" />
   <remove-project name="LineageOS/android_external_libpng" />
   <remove-project name="LineageOS/android_external_libtar" />
   <remove-project name="platform/external/libunwind" />
@@ -93,6 +94,7 @@
   <project path="external/libcxxabi" name="PSVitaAOSP/android_external_libcxxabi" groups="pdk" />
   <project path="external/libdrm" name="PSVitaAOSP/android_external_libdrm" groups="pdk" />
   <project path="external/libjpeg-turbo" name="PSVitaAOSP/android_external_libjpeg-turbo" groups="pdk" />
+  <project path="external/libopus" name="PSVitaAOSP/android_external_libopus" groups="pdk" />
   <project path="external/libpng" name="PSVitaAOSP/android_external_libpng" groups="pdk" />
   <project path="external/libtar" name="PSVitaAOSP/android_external_libtar" />
   <project path="external/libunwind" name="PSVitaAOSP/android_external_libunwind" groups="pdk" />
