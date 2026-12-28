@@ -2,6 +2,7 @@
 <manifest>
 
   <!-- Remove upstream projects overridden by PSVitaAOSP -->
+  <remove-project name="LineageOS/android" />
   <remove-project name="LineageOS/android_art" />
   <remove-project name="LineageOS/android_bionic" />
   <remove-project name="LineageOS/android_bootable_recovery" />
@@ -56,7 +57,8 @@
   <remove-project name="LineageOS/android_system_netd" />
   <remove-project name="LineageOS/android_system_vold" />
 
-  <!-- PSVitaAOSP device, kernel, bootloader, and recovery -->
+  <!-- PSVitaAOSP manifest, device, kernel, bootloader, and recovery -->
+  <project path="android" name="PSVitaAOSP/android" />
   <project path="device/sony/vita" name="PSVitaAOSP/android_device_sony_vita" />
   <project path="kernel/sony/vita" name="PSVitaAOSP/android_kernel_sony_vita" clone-depth="1" />
   <project path="bootable/u-boot" name="PSVitaAOSP/android_bootable_u-boot" />

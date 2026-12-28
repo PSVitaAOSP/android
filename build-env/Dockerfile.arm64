@@ -24,6 +24,7 @@ RUN apt-get update \
     gettext python-mako pkg-config \
     libffi-dev libbz2-dev liblzma-dev libsqlite3-dev uuid-dev \
     dosfstools e2fsprogs gcc-arm-linux-gnueabihf \
+    autoconf automake libtool \
  && locale-gen en_US.UTF-8 \
  && rm -rf /var/lib/apt/lists/*
 # Mesa 26 (external/mesa3d, branch vita-upstream) builds with meson inside
@@ -48,6 +49,29 @@ RUN cd /tmp \
  && python3.12 -m pip install --no-cache-dir \
     meson==1.12.1 mako==1.4.3 pyyaml==6.0.3 packaging==26.3 \
  && meson --version && python3 --version
+
+ARG LZ4_VERSION=1.10.0
+ARG LZ4_SHA256=537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b
+ARG EROFS_UTILS_VERSION=1.7.1
+ARG EROFS_UTILS_SHA256=196083d63e5e231fb5799e7ce86a944bbca564daabce3de9225a8aca9dcaff15
+RUN cd /tmp \
+ && curl -fsSL -o lz4.tar.gz \
+    https://github.com/lz4/lz4/archive/refs/tags/v${LZ4_VERSION}.tar.gz \
+ && echo "${LZ4_SHA256}  lz4.tar.gz" | sha256sum -c - \
+ && tar xf lz4.tar.gz \
+ && make -C lz4-${LZ4_VERSION}/lib -j"$(nproc)" BUILD_SHARED=no CFLAGS="-O2 -fPIC" PREFIX=/tmp/lz4 install \
+ && curl -fsSL -o erofs-utils.tar.gz \
+    https://github.com/erofs/erofs-utils/archive/refs/tags/v${EROFS_UTILS_VERSION}.tar.gz \
+ && echo "${EROFS_UTILS_SHA256}  erofs-utils.tar.gz" | sha256sum -c - \
+ && tar xf erofs-utils.tar.gz \
+ && cd erofs-utils-${EROFS_UTILS_VERSION} \
+ && ./autogen.sh \
+ && CPPFLAGS="-I/tmp/lz4/include" LDFLAGS="-L/tmp/lz4/lib" \
+    ./configure --prefix=/usr/local --disable-fuse --enable-lz4 --with-uuid \
+      liblz4_CFLAGS="-I/tmp/lz4/include" liblz4_LIBS="-L/tmp/lz4/lib -llz4" \
+ && make -j"$(nproc)" \
+ && make install \
+ && cd /tmp && rm -rf /tmp/lz4* /tmp/erofs-utils*
 # Jack's server only speaks TLSv1/1.1, which later OpenJDK 8u updates
 # disable ("SSL error when connecting to the Jack server")
 RUN sed -i 's/^\(jdk.tls.disabledAlgorithms=\)SSLv3, TLSv1, TLSv1.1,/\1SSLv3,/' \
