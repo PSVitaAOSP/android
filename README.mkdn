@@ -103,8 +103,4 @@ Copy the following files into `ux0:data/android/` on your memory card or SD2Vita
 - `bootable/u-boot/u-boot.bin`
 - *(Optional)* `cmdline.txt` for extra kernel/U-Boot arguments
 
-Launch **Bare-metal Boot** from the LiveArea to boot LineageOS:
-
-- Hold **Triangle** for the U-Boot boot menu (Android, Recovery, Fastboot, Linux)
-- Hold **Up** for TWRP recovery
-- Hold **Down** for fastboot over USB
+Launch **Bare-metal Boot** from the LiveArea. The U-Boot boot menu appears for 5 seconds (use **Up** / **Down** and **Cross** to select **Android**, **Linux**, **Recovery**, or **Fastboot**; defaults to **Android**).
