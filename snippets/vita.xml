@@ -14,8 +14,10 @@
   <remove-project name="LineageOS/android_external_e2fsprogs" />
   <remove-project name="platform/external/eigen" />
   <remove-project name="LineageOS/android_external_f2fs-tools" />
+  <remove-project name="LineageOS/android_external_freetype" />
   <remove-project name="platform/external/fsck_msdos" />
   <remove-project name="LineageOS/android_external_fuse" />
+  <remove-project name="platform/external/harfbuzz_ng" />
   <remove-project name="platform/external/libcxxabi" />
   <remove-project name="LineageOS/android_external_libdrm" />
   <remove-project name="LineageOS/android_external_libjpeg-turbo" />
@@ -24,12 +26,14 @@
   <remove-project name="platform/external/libunwind" />
   <remove-project name="platform/external/libunwind_llvm" />
   <remove-project name="LineageOS/android_external_libvpx" />
+  <remove-project name="platform/external/libyuv" />
   <remove-project name="platform/external/llvm" />
   <remove-project name="platform/external/mesa3d" />
   <remove-project name="platform/external/scrypt" />
   <remove-project name="LineageOS/android_external_skia" />
   <remove-project name="LineageOS/android_external_sqlite" />
   <remove-project name="LineageOS/android_external_v8" />
+  <remove-project name="LineageOS/android_external_webp" />
   <remove-project name="LineageOS/android_external_wpa_supplicant_8" />
   <remove-project name="LineageOS/android_external_zlib" />
   <remove-project name="LineageOS/android_external_selinux" />
@@ -46,6 +50,7 @@
   <remove-project name="LineageOS/android_system_core" />
   <remove-project name="LineageOS/android_system_extras" />
   <remove-project name="LineageOS/android_system_libhidl" />
+  <remove-project name="LineageOS/android_system_libhwbinder" />
   <remove-project name="platform/system/libvintf" />
   <remove-project name="LineageOS/android_system_netd" />
   <remove-project name="LineageOS/android_system_vold" />
@@ -81,8 +86,10 @@
   <project path="external/e2fsprogs" name="PSVitaAOSP/android_external_e2fsprogs" groups="pdk" />
   <project path="external/eigen" name="PSVitaAOSP/android_external_eigen" groups="pdk" />
   <project path="external/f2fs-tools" name="PSVitaAOSP/android_external_f2fs-tools" groups="pdk" />
+  <project path="external/freetype" name="PSVitaAOSP/android_external_freetype" groups="pdk" />
   <project path="external/fsck_msdos" name="PSVitaAOSP/android_external_fsck_msdos" groups="pdk" />
   <project path="external/fuse" name="PSVitaAOSP/android_external_fuse" />
+  <project path="external/harfbuzz_ng" name="PSVitaAOSP/android_external_harfbuzz_ng" groups="pdk,qcom_msm8x26" />
   <project path="external/libcxxabi" name="PSVitaAOSP/android_external_libcxxabi" groups="pdk" />
   <project path="external/libdrm" name="PSVitaAOSP/android_external_libdrm" groups="pdk" />
   <project path="external/libjpeg-turbo" name="PSVitaAOSP/android_external_libjpeg-turbo" groups="pdk" />
@@ -91,12 +98,14 @@
   <project path="external/libunwind" name="PSVitaAOSP/android_external_libunwind" groups="pdk" />
   <project path="external/libunwind_llvm" name="PSVitaAOSP/android_external_libunwind_llvm" groups="pdk" />
   <project path="external/libvpx" name="PSVitaAOSP/android_external_libvpx" groups="pdk" />
+  <project path="external/libyuv" name="PSVitaAOSP/android_external_libyuv" groups="pdk,libyuv" />
   <project path="external/llvm" name="PSVitaAOSP/android_external_llvm" groups="pdk" />
   <project path="external/mesa3d" name="PSVitaAOSP/android_external_mesa3d" groups="pdk-cw-fs,pdk-fs" />
   <project path="external/scrypt" name="PSVitaAOSP/android_external_scrypt" groups="pdk" />
   <project path="external/skia" name="PSVitaAOSP/android_external_skia" groups="pdk,qcom_msm8x26" />
   <project path="external/sqlite" name="PSVitaAOSP/android_external_sqlite" groups="pdk" />
   <project path="external/v8" name="PSVitaAOSP/android_external_v8" groups="pdk" />
+  <project path="external/webp" name="PSVitaAOSP/android_external_webp" groups="pdk,qcom_msm8x26" />
   <project path="external/wpa_supplicant_8" name="PSVitaAOSP/android_external_wpa_supplicant_8" groups="pdk" />
   <project path="external/selinux" name="PSVitaAOSP/android_external_selinux" groups="pdk" />
   <project path="external/zlib" name="PSVitaAOSP/android_external_zlib" groups="pdk" />
@@ -113,6 +122,7 @@
   <project path="system/core" name="PSVitaAOSP/android_system_core" groups="pdk" />
   <project path="system/extras" name="PSVitaAOSP/android_system_extras" groups="pdk" />
   <project path="system/libhidl" name="PSVitaAOSP/android_system_libhidl" groups="pdk" />
+  <project path="system/libhwbinder" name="PSVitaAOSP/android_system_libhwbinder" groups="pdk" />
   <project path="system/libvintf" name="PSVitaAOSP/android_system_libvintf" groups="pdk" />
   <project path="system/netd" name="PSVitaAOSP/android_system_netd" groups="pdk" />
   <project path="system/vold" name="PSVitaAOSP/android_system_vold" groups="pdk" />
