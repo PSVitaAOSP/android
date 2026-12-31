@@ -41,6 +41,9 @@
   <remove-project name="LineageOS/android_external_selinux" />
   <remove-project name="LineageOS/android_frameworks_av" />
   <remove-project name="LineageOS/android_frameworks_base" />
+  <remove-project name="LineageOS/android_hardware_interfaces" />
+  <remove-project name="platform/external/jemalloc" />
+  <remove-project name="LineageOS/android_packages_inputmethods_LatinIME" />
   <remove-project name="LineageOS/android_frameworks_native" />
   <remove-project name="LineageOS/android_frameworks_opt_net_wifi" />
   <remove-project name="platform/frameworks/rs" />
@@ -100,6 +103,7 @@
   <project path="external/libcxxabi" name="PSVitaAOSP/android_external_libcxxabi" groups="pdk" />
   <project path="external/libdrm" name="PSVitaAOSP/android_external_libdrm" groups="pdk" />
   <project path="external/libjpeg-turbo" name="PSVitaAOSP/android_external_libjpeg-turbo" groups="pdk" />
+  <project path="external/jemalloc" name="PSVitaAOSP/android_external_jemalloc" groups="pdk" />
   <project path="external/libopus" name="PSVitaAOSP/android_external_libopus" groups="pdk" />
   <project path="external/libpng" name="PSVitaAOSP/android_external_libpng" groups="pdk" />
   <project path="external/libtar" name="PSVitaAOSP/android_external_libtar" />
@@ -119,6 +123,8 @@
   <project path="external/zlib" name="PSVitaAOSP/android_external_zlib" groups="pdk" />
   <project path="frameworks/av" name="PSVitaAOSP/android_frameworks_av" groups="pdk" />
   <project path="frameworks/base" name="PSVitaAOSP/android_frameworks_base" groups="pdk-cw-fs,pdk-fs" />
+  <project path="hardware/interfaces" name="PSVitaAOSP/android_hardware_interfaces" groups="pdk" />
+  <project path="packages/inputmethods/LatinIME" name="PSVitaAOSP/android_packages_inputmethods_LatinIME" groups="pdk-fs" />
   <project path="frameworks/native" name="PSVitaAOSP/android_frameworks_native" groups="pdk" />
   <project path="frameworks/opt/net/wifi" name="PSVitaAOSP/android_frameworks_opt_net_wifi" groups="pdk" />
   <project path="frameworks/rs" name="PSVitaAOSP/android_frameworks_rs" groups="pdk" />
