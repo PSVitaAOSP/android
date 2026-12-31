@@ -27,7 +27,7 @@
 #                                                 linux-x86
 #
 # Run inside the build container from the top of the tree:
-#   .repo/manifests/build-env/run.sh .repo/manifests/build-env/setup-host-tools.sh [step...]
+#   android/build-env/run.sh android/build-env/setup-host-tools.sh [step...]
 # Steps: go buildtools misc compat clang rsclang binutils gcc (default: all). Each step is
 # idempotent and skips work whose output already exists (FORCE=1 redoes it).
 set -euo pipefail

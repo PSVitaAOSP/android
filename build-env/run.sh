@@ -2,13 +2,13 @@
 # Run a command (or an interactive shell) in the native arm64 LineageOS 15.1
 # build container.
 #
-#   .repo/manifests/build-env/run.sh --build-image   # (re)build the image
-#   .repo/manifests/build-env/run.sh                  # interactive shell
-#   .repo/manifests/build-env/run.sh 'source build/envsetup.sh && \
+#   android/build-env/run.sh --build-image   # (re)build the image
+#   android/build-env/run.sh                  # interactive shell
+#   android/build-env/run.sh 'source build/envsetup.sh && \
 #       lunch lineage_vita-userdebug && m -j$(nproc)'
 #
 # First-time setup of the native host tools (once per tree, idempotent):
-#   .repo/manifests/build-env/run.sh .repo/manifests/build-env/setup-host-tools.sh
+#   android/build-env/run.sh android/build-env/setup-host-tools.sh
 #
 # The tree is mounted at the same absolute path inside the container as on
 # the host, so out/ and the generated ninja files stay valid on both sides.
@@ -18,6 +18,8 @@ set -e
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ -n "${AOSP_TREE:-}" ]; then
 	TREE="$AOSP_TREE"
+elif [ -d "$HERE/../../.repo" ]; then
+	TREE="$(cd "$HERE/../.." && pwd)"
 elif [ -d "$HERE/../../../.repo" ]; then
 	TREE="$(cd "$HERE/../../.." && pwd)"
 else

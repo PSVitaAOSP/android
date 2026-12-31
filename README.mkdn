@@ -18,12 +18,12 @@ Dockerfiles for both `x86_64` (`build-env/Dockerfile.amd64`) and `arm64` (`build
 
 ```bash
 # 1. Build the Docker image
-.repo/manifests/build-env/run.sh --build-image
+android/build-env/run.sh --build-image
 
 # 2a. (arm64 hosts) Apply prebuilts/tools host patch, build native arm64 host tools, and build AOSP clang-r536225
-git -C prebuilts/tools am "$PWD"/.repo/manifests/build-env/patches/prebuilts_tools/*.patch
-.repo/manifests/build-env/run.sh .repo/manifests/build-env/setup-host-tools.sh
-.repo/manifests/build-env/run.sh .repo/manifests/build-env/build-aosp-clang.sh
+git -C prebuilts/tools am "$PWD"/android/build-env/patches/prebuilts_tools/*.patch
+android/build-env/run.sh android/build-env/setup-host-tools.sh
+android/build-env/run.sh android/build-env/build-aosp-clang.sh
 
 # 2b. (x86_64 hosts) Download AOSP prebuilt clang-r536225
 mkdir -p prebuilts/clang/host/linux-x86/clang-r536225
@@ -32,7 +32,7 @@ curl -sL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x8
 ln -sfn lib prebuilts/clang/host/linux-x86/clang-r536225/lib64
 
 # 3. Build LineageOS 15.1 for PS Vita
-.repo/manifests/build-env/run.sh \
+android/build-env/run.sh \
     'source build/envsetup.sh && lunch lineage_vita-userdebug && m -j"$(nproc)"'
 ```
 
@@ -43,7 +43,7 @@ ln -sfn lib prebuilts/clang/host/linux-x86/clang-r536225/lib64
 Convert `system.img` to a Hybrid EROFS image (`system.erofs.img`, with `/vendor` merged into `/system/vendor`), build `make_f2fs` (used by `mkemmc.py` to create an empty 2 GiB `userdata.f2fs.img` if absent), assemble `emmc.img` + `sdcard`, and split into sparse per-partition files:
 
 ```bash
-.repo/manifests/build-env/run.sh '
+android/build-env/run.sh '
   set -e
   source build/envsetup.sh && lunch lineage_vita-userdebug && m make_f2fs
   python3 device/sony/vita/tools/mkerofs.py out/target/product/vita/system.img out/target/product/vita/system.erofs.img
@@ -52,12 +52,12 @@ Convert `system.img` to a Hybrid EROFS image (`system.erofs.img`, with `/vendor`
 '
 ```
 
-*(If you built the Docker image before `erofs-utils` was added, re-run `.repo/manifests/build-env/run.sh --build-image` first.)*
+*(If you built the Docker image before `erofs-utils` was added, re-run `android/build-env/run.sh --build-image` first.)*
 
 ### 2. Build U-Boot
 
 ```bash
-.repo/manifests/build-env/run.sh '
+android/build-env/run.sh '
   set -e
   CLANG_HOST=$([ "$(uname -m)" = "aarch64" ] && echo linux-arm64 || echo linux-x86)
   CC="$PWD/prebuilts/clang/host/$CLANG_HOST/clang-r536225/bin/clang --target=arm-linux-gnueabihf"
@@ -74,28 +74,26 @@ Requires [VitaSDK](https://vitasdk.org/) (`arm-vita-eabi-gcc`, `vita-elf-create`
 export VITASDK=/usr/local/vitasdk
 export PATH="$VITASDK/bin:$PATH"
 
-# 1. Build and install PSVitaAOSP's vita-libbaremetal fork into VitaSDK
-git clone https://github.com/PSVitaAOSP/vita-libbaremetal.git
-make -C vita-libbaremetal/libbaremetal -j"$(nproc)"
-make -C vita-libbaremetal/libbaremetal install
+# 1. Build and install vita-libbaremetal (synced to vita/) into VitaSDK
+make -C vita/vita-libbaremetal/libbaremetal -j"$(nproc)"
+make -C vita/vita-libbaremetal/libbaremetal install
 
 # 2. Build the bare-metal Android bootloader payload
 make -C device/sony/vita/bootloader -j"$(nproc)"
 
 # 3. Build the kernel takeover modules (3.60 & 3.63+) and package bmboot.vpk
-git clone https://github.com/PSVitaAOSP/vita-baremetal-loader.git
-make -C vita-baremetal-loader all
-cmake -S vita-baremetal-loader/vpk -B vita-baremetal-loader/build \
+make -C vita/vita-baremetal-loader all
+cmake -S vita/vita-baremetal-loader/vpk -B vita/vita-baremetal-loader/build \
   -DBAREMETAL_PAYLOAD="$PWD/device/sony/vita/bootloader/vita-android-bootloader.bin" \
   -DBAREMETAL_ANDROID_DIR=ux0:data/android
-cmake --build vita-baremetal-loader/build
+cmake --build vita/vita-baremetal-loader/build
 ```
 
-This produces `vita-baremetal-loader/build/bmboot.vpk` (title ID `BMLD00001`).
+This produces `vita/vita-baremetal-loader/build/bmboot.vpk` (title ID `BMLD00001`).
 
 ### 4. Copy to PlayStation Vita
 
-Requires a PlayStation Vita running HENkaku/Enso. Install `vita-baremetal-loader/build/bmboot.vpk` via VitaShell.
+Requires a PlayStation Vita running HENkaku/Enso. Install `vita/vita-baremetal-loader/build/bmboot.vpk` via VitaShell.
 
 Copy the following files into `ux0:data/android/` on your memory card or SD2Vita (write files in full; do not leave exFAT valid-data-length short):
 

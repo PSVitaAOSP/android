@@ -2,7 +2,7 @@
 # Package the build machine's own clang (Debian/Ubuntu /usr/lib/llvm-<N>) as a
 # prebuilt that also runs inside the 18.04 build container:
 #
-#   .repo/manifests/build-env/package-host-clang.sh 21
+#   android/build-env/package-host-clang.sh 21
 #   -> prebuilts/clang/host/linux-arm64/clang-21-host
 #
 # Run it on the host, not in the container. Select it for the platform and
@@ -27,6 +27,8 @@ VER="${1:?usage: $0 <llvm major version, e.g. 21>}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ -n "${AOSP_TREE:-}" ]; then
 	TREE="$AOSP_TREE"
+elif [ -d "$HERE/../../.repo" ]; then
+	TREE="$(cd "$HERE/../.." && pwd)"
 elif [ -d "$HERE/../../../.repo" ]; then
 	TREE="$(cd "$HERE/../../.." && pwd)"
 else

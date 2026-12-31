@@ -3,7 +3,7 @@
 # linux-arm64 host inside the 18.04 build container (glibc 2.27), and install
 # it as prebuilts/clang/host/linux-arm64/clang-r536225:
 #
-#   .repo/manifests/build-env/run.sh .repo/manifests/build-env/build-aosp-clang.sh [step...]
+#   android/build-env/run.sh android/build-env/build-aosp-clang.sh [step...]
 #
 # Steps (default: all, in this order; each skips work that is already done,
 # FORCE=1 redoes it):

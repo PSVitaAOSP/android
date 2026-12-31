@@ -64,6 +64,10 @@
   <project path="bootable/u-boot" name="PSVitaAOSP/android_bootable_u-boot" />
   <project path="bootable/recovery-twrp" name="PSVitaAOSP/android_bootable_recovery-twrp" clone-depth="1" />
 
+  <!-- PSVitaAOSP bare-metal boot chain (built with VitaSDK on the host) -->
+  <project path="vita/vita-libbaremetal" name="PSVitaAOSP/vita-libbaremetal" />
+  <project path="vita/vita-baremetal-loader" name="PSVitaAOSP/vita-baremetal-loader" revision="refs/heads/master" />
+
   <!-- PSVitaAOSP modified platform projects -->
   <project path="art" name="PSVitaAOSP/android_art" groups="pdk" />
   <project path="bionic" name="PSVitaAOSP/android_bionic" groups="pdk" />
